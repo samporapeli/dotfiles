@@ -14,7 +14,6 @@ RUN zypper refresh && \
       bash \
       bun \
       ca-certificates \
-      deno \
       diffutils \
       envsubst \
       fd \
