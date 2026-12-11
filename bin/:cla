@@ -211,7 +211,7 @@ show_usage() {
     cat << EOF
 :cla v${VERSION} - isolated AI coding environments
 
-Usage: :cla <profile-name> [OPTIONS]
+Usage: :cla <profile-name> [OPTIONS] [-- COMMAND [ARG...]]
        :cla [OPTIONS]
 
 Options:
@@ -225,9 +225,11 @@ Options:
     --delete, --remove    Delete profile (config dir and Docker image)
     --version             Show version
     -h, --help            Show this help message
+    -- COMMAND [ARG...]   Run a command with the container's interactive Zsh environment
 
 Examples:
     :cla work                            # Launch shell with 'work' profile
+    :cla work -- codex --help            # Run Codex with an argument
     :cla work --list-skills              # List skills and sync status for 'work'
     :cla --list-skills                   # List skills in shared templates
     :cla work --push-skill my-skill      # Push skill from 'work' to templates
@@ -250,6 +252,7 @@ PUSH_SKILL=false
 PULL_SKILLS=false
 FORCE=false
 PUSH_SKILL_NAMES=()
+CONTAINER_COMMAND=(/bin/zsh)
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -299,6 +302,15 @@ while [[ $# -gt 0 ]]; do
             ;;
         --shell)
             shift
+            ;;
+        --)
+            shift
+            if [[ $# -eq 0 || -z "$1" ]]; then
+                echo "Error: -- requires a command" >&2
+                exit 1
+            fi
+            CONTAINER_COMMAND=(/bin/zsh -ic 'exec -- "$@"' zsh "$@")
+            break
             ;;
         -*)
             echo "Error: Unknown option $1"
@@ -686,7 +698,7 @@ DOCKER_RUN=(
     -w "/workspace/${CANONICAL_PWD}"
     --add-host=host.docker.internal:host-gateway
     "${IMAGE_NAME}"
-    /bin/zsh
+    "${CONTAINER_COMMAND[@]}"
 )
 
 "${DOCKER_RUN[@]}"
