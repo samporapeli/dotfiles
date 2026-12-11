@@ -21,6 +21,7 @@ RUN zypper refresh && \
       findutils \
       gcc gcc-c++ \
       git \
+      go \
       jq \
       libatomic1 \
       luajit-lpeg \
@@ -49,12 +50,15 @@ RUN useradd cla -m -s /bin/zsh
 # RUN cla_install_antigravity.sh
 RUN cla_install_browser_test_kit.sh
 RUN cla_install_claude_code.sh
+# RUN cla_install_cline.sh
 # RUN cla_install_codex.sh
 # RUN cla_install_copilot_cli.sh
 # RUN cla_install_flutter.sh
 # RUN cla_install_grok.sh
 # RUN cla_install_hermes.sh
 # RUN cla_install_junie.sh
+# RUN cla_install_kilo.sh
+# RUN cla_install_kiro.sh
 # RUN cla_install_opencode.sh
 # RUN cla_install_pi.sh
 RUN cla_install_pnpm.sh
@@ -67,6 +71,7 @@ ENV JUNIE_SHARE_ANONYMOUS_STATISTICS=false
 
 ENV PATH="/home/cla/.local/bin:$PATH"
 ENV PATH="/home/cla/.opencode/bin:$PATH"
+ENV PATH="/home/cla/.kilo/bin:$PATH"
 
 USER cla
 
